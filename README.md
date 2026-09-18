@@ -8,17 +8,7 @@ fold a thread with `Space`, and switch feeds with `Tab` or `1`-`6`. **Every shor
 be remapped** from a config file, and the on-screen hint bar and help screen are generated
 from your bindings, so they can never disagree with what the keys actually do.
 
-```
-  Y    Top     New     Best     Ask     Show     Jobs
-
-    1  Cloudflare Quick Tunnels   try.cloudflare.com
-       181 points  ·  jcbhmr  ·  2 hours ago  ·  84 comments
-
-    2  An Empirical Study of Harness Design for Coding Agents   arxiv.org
-       156 points  ·  wek  ·  3 hours ago  ·  33 comments
-                                                                    2/30
-  j move    o open    ? help    esc back    enter comments    / search
-```
+![hn-tui showing the Top feed, with the cursor on the third story](docs/screenshot.png)
 
 Titles are bright and bold; everything about a title sits in one quiet tone beneath it.
 
@@ -129,6 +119,9 @@ uv pip install -e ".[dev]"
 .venv/bin/python -m pytest      # 84 tests, offline against a fake HN
 .venv/bin/ruff check .
 ```
+
+`scripts/screenshot.py` redraws the README screenshot from invented stories, so it can be
+regenerated without real usernames in it.
 
 The tests drive the real app through its keyboard with Textual's pilot, so a broken
 shortcut, a fold that stops hiding replies, or a remap that fails to take effect all

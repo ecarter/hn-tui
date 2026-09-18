@@ -9,6 +9,7 @@ browser (librsvg ignores textLength and closes up the spacing).
 from __future__ import annotations
 
 import asyncio
+import re
 import sys
 import tempfile
 import time
@@ -62,6 +63,24 @@ async def main(out: Path) -> None:
             await pilot.press("j", "j")
             await pilot.pause()
             app.save_screenshot(filename=out.name, path=str(out.parent))
+    out.write_text(borderless(out.read_text(encoding="utf-8")), encoding="utf-8")
+
+
+def borderless(svg: str) -> str:
+    """Drop the window outline and let the frame fill the image edge to edge.
+
+    Textual draws the window 1px in from the edge with rounded corners and a translucent
+    white stroke; on a web page the stroke and the uncovered gap both read as a border.
+    """
+    view = re.search(r'viewBox="0 0 ([\d.]+) ([\d.]+)"', svg)
+    width, height = view.group(1), view.group(2)
+    frame = re.compile(r'<rect fill="([^"]+)" stroke="rgba\(255,255,255,0\.35\)"[^>]*rx="8"/>')
+    svg, count = frame.subn(
+        lambda m: f'<rect fill="{m.group(1)}" x="0" y="0" width="{width}" height="{height}"/>', svg
+    )
+    if count != 1:
+        raise SystemExit("window frame not found; Textual's SVG layout may have changed")
+    return svg
 
 
 if __name__ == "__main__":

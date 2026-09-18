@@ -2,8 +2,7 @@
 
 A keyboard-driven Hacker News reader for the terminal.
 
-Like [haxor-news](https://github.com/donnemartin/haxor-news), but it is a full-screen
-reader rather than a set of commands: you move with `j`/`k`, open comments with `Enter`,
+A full-screen reader: you move with `j`/`k`, open comments with `Enter`,
 fold a thread with `Space`, and switch feeds with `Tab` or `1`-`6`. **Every shortcut can
 be remapped** from a config file, and the on-screen hint bar and help screen are generated
 from your bindings, so they can never disagree with what the keys actually do.

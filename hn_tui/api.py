@@ -146,11 +146,14 @@ class HNClient:
     async def search(
         self, query: str, limit: int = 40, by_date: bool = False, tags: str = "story"
     ) -> list[Item]:
+        params: dict = {"query": query, "tags": tags, "hitsPerPage": limit}
+        if by_date:
+            # Ranked by relevance, near-miss spellings ("Russian" for "rust") sink out of
+            # sight. Sorted by date they would fill the top of the list, so only exact
+            # words count.
+            params["typoTolerance"] = "false"
         endpoint = "search_by_date" if by_date else "search"
-        data = await self._get_json(
-            f"{ALGOLIA}/{endpoint}",
-            params={"query": query, "tags": tags, "hitsPerPage": limit},
-        )
+        data = await self._get_json(f"{ALGOLIA}/{endpoint}", params=params)
         return [Item.from_algolia(hit) for hit in (data or {}).get("hits", [])]
 
     async def user(self, username: str) -> dict | None:

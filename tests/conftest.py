@@ -65,6 +65,7 @@ class FakeClient:
         self.fail = fail
         self.feed_calls: list[tuple[str, bool]] = []
         self.search_calls: list[str] = []
+        self.search_by_date: list[bool] = []  # one entry per search, in step with search_calls
 
     async def feed_ids(self, feed: str, force: bool = False) -> list[int]:
         self.feed_calls.append((feed, force))
@@ -97,6 +98,7 @@ class FakeClient:
 
     async def search(self, query: str, limit: int = 40, by_date: bool = False, tags: str = "story"):
         self.search_calls.append(query)
+        self.search_by_date.append(by_date)
         if self.fail:
             raise HNError("network is down")
         return [make_story(9, f"Result for {query}")]

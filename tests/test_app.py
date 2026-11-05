@@ -185,6 +185,89 @@ async def test_escape_cancels_the_search_box(app_factory, client):
         assert client.search_calls == []
 
 
+async def search_for(pilot, query: str) -> None:
+    await pilot.press("slash")
+    await pilot.pause()
+    await pilot.press(*query)
+    await pilot.press("enter")
+    await settle(pilot)
+
+
+def feedbar(app) -> str:
+    return str(app.screen.query_one("#feedbar").render())
+
+
+async def test_search_starts_by_relevance(app_factory, client):
+    app = app_factory()
+    async with app.run_test() as pilot:
+        await settle(pilot)
+        await search_for(pilot, "rust")
+        assert client.search_by_date == [False]
+        assert "best match" in feedbar(app)
+
+
+async def test_d_re_sorts_the_search_by_date_and_back(app_factory, client):
+    app = app_factory()
+    async with app.run_test() as pilot:
+        await settle(pilot)
+        await search_for(pilot, "rust")
+        await pilot.press("d")
+        await settle(pilot)
+        assert client.search_calls == ["rust", "rust"]
+        assert client.search_by_date == [False, True]
+        assert "newest first" in feedbar(app)
+        await pilot.press("d")
+        await settle(pilot)
+        assert client.search_by_date == [False, True, False]
+        assert "best match" in feedbar(app)
+
+
+async def test_the_date_order_carries_to_the_next_search(app_factory, client):
+    app = app_factory()
+    async with app.run_test() as pilot:
+        await settle(pilot)
+        await search_for(pilot, "rust")
+        await pilot.press("d")
+        await settle(pilot)
+        await search_for(pilot, "zig")
+        assert client.search_calls == ["rust", "rust", "zig"]
+        assert client.search_by_date[-1] is True
+
+
+async def test_d_on_a_feed_sets_the_order_without_searching(app_factory, client):
+    app = app_factory()
+    async with app.run_test() as pilot:
+        await settle(pilot)
+        await pilot.press("d")
+        await settle(pilot)
+        assert client.search_calls == []
+        assert "newest first" in str(app.screen.query_one("#status").render())
+        await search_for(pilot, "rust")
+        assert client.search_by_date == [True]
+
+
+async def test_d_after_leaving_a_search_does_not_search_again(app_factory, client):
+    app = app_factory()
+    async with app.run_test() as pilot:
+        await settle(pilot)
+        await search_for(pilot, "rust")
+        await pilot.press("2")  # back to a feed
+        await settle(pilot)
+        await pilot.press("d")
+        await settle(pilot)
+        assert client.search_calls == ["rust"]
+        assert app.screen.feed == "new"
+
+
+async def test_start_on_a_search_by_date(app_factory, client):
+    app = app_factory(search="zig", search_by_date=True)
+    async with app.run_test() as pilot:
+        await settle(pilot)
+        assert client.search_calls == ["zig"]
+        assert client.search_by_date == [True]
+        assert "newest first" in feedbar(app)
+
+
 async def test_comments_load_as_a_tree(app_factory):
     app = app_factory()
     async with app.run_test() as pilot:

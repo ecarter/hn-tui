@@ -33,6 +33,7 @@ uv venv && uv pip install -e ".[dev]"
 hn                 # the reader, on the top stories
 hn ask             # open on a feed: top, new, best, ask, show, jobs
 hn -s "zig"        # open on search results
+hn -s "zig" --by-date  # the same, newest first
 hn -v 42371401     # open one story's comments
 hn -p best -n 20   # print 20 stories and exit, for piping
 hn --keys          # print the shortcut table
@@ -63,6 +64,7 @@ In the story list:
 | `Tab` `shift+Tab` | Next / previous feed |
 | `1`-`6` | Jump to Top, New, Best, Ask, Show, Jobs |
 | `/` `s` | Search all of Hacker News |
+| `d` | Sort search results newest first, or by relevance again |
 | `m` | Load the next page |
 
 In a comment thread:
@@ -107,7 +109,9 @@ help screen instead of silently picking one.
 ## How it talks to Hacker News
 
 Feeds and items come from the [official Firebase API](https://github.com/HackerNews/API);
-search goes through [Algolia's HN index](https://hn.algolia.com/api). No account, no key,
+search goes through [Algolia's HN index](https://hn.algolia.com/api). Sorted newest first,
+search turns off Algolia's typo tolerance, so near-miss spellings ("Russian" for "rust")
+don't crowd out the real matches. No account, no key,
 nothing is sent anywhere else. Items are cached for the session; the ids you have opened
 are remembered in `~/.local/state/hn-tui/visited.json` so read stories show dimmed.
 

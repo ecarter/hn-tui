@@ -134,10 +134,11 @@ class StoryList(ListView):
 class StoriesScreen(KeyScreen):
     CONTEXT = STORIES
 
-    def __init__(self, feed: str = "top", search: str | None = None) -> None:
+    def __init__(self, feed: str = "top", search: str | None = None, by_date: bool = False) -> None:
         super().__init__()
         self.feed = feed
-        self.search_query = search
+        self.search_query = search  # the search on screen, or None while showing a feed
+        self.by_date = by_date  # sticks for the session, so the next search keeps the order
         self.feed_label = FEEDS[feed][1]
         self.stories: list[Item] = []
         self.ids: list[int] = []
@@ -164,6 +165,7 @@ class StoriesScreen(KeyScreen):
     @work(exclusive=True, group="stories")
     async def load_feed(self, feed: str, force: bool = False) -> None:
         self.feed = feed
+        self.search_query = None
         self.feed_label = FEEDS[feed][1]
         self.update_feedbar()
         self.set_status(f"Loading {self.feed_label}…", busy=True)
@@ -197,10 +199,13 @@ class StoriesScreen(KeyScreen):
     async def run_search(self, query: str) -> None:
         self.set_status(f"Searching for {query!r}…", busy=True)
         try:
-            hits = await self.app.client.search(query, limit=self.app.page_size)
+            hits = await self.app.client.search(
+                query, limit=self.app.page_size, by_date=self.by_date
+            )
         except HNError as exc:
             self.set_status(f"Search failed: {exc}")
             return
+        self.search_query = query
         self.feed_label = f"Search: {query}"
         self.ids = []
         self.stories = hits
@@ -234,6 +239,8 @@ class StoriesScreen(KeyScreen):
             bar.append("     ")
         if searching:
             bar.append(self.feed_label, style=f"bold {theme.KEY}")
+            bar.append("  ")
+            bar.append(self.order_label(), style=theme.FAINT)
         self.query_one("#feedbar", Static).update(bar)
 
     def set_status(self, message: str | None = None, busy: bool = False) -> None:
@@ -346,6 +353,19 @@ class StoriesScreen(KeyScreen):
         search = self.query_one("#search", Input)
         search.display = True
         search.focus()
+
+    def order_label(self) -> str:
+        return "newest first" if self.by_date else "best match"
+
+    def act_sort_search(self) -> None:
+        self.by_date = not self.by_date
+        if self.search_query:
+            self.run_search(self.search_query)
+            return
+        # Nothing to re-sort yet; the order is kept for the next search.
+        keys = self.app.keymap.keys_for("search")
+        how = f" (press {display_key(keys[0])} to search)" if keys else ""
+        self.set_status(f"Searches will show {self.order_label()}{how}.")
 
     def escape_input(self) -> None:
         self.close_search()

@@ -84,6 +84,7 @@ ACTIONS: tuple[Action, ...] = (
     Action("feed_show", STORIES, "Jump to the Show HN feed"),
     Action("feed_jobs", STORIES, "Jump to the Jobs feed"),
     Action("search", STORIES, "Search all of Hacker News", "search"),
+    Action("sort_search", STORIES, "Sort search results newest first, or by relevance again"),
     Action("load_more", STORIES, "Load the next page of stories", "more"),
     # Comments.
     Action("toggle_collapse", COMMENTS, "Collapse or expand this thread", "fold"),
@@ -120,6 +121,7 @@ DEFAULT_KEYS: dict[str, tuple[str, ...]] = {
     "feed_show": ("5",),
     "feed_jobs": ("6",),
     "search": ("/", "s"),
+    "sort_search": ("d",),
     "load_more": ("m",),
     "toggle_collapse": ("space", "tab"),
     "collapse_all": ("z",),

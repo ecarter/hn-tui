@@ -38,6 +38,11 @@ def build_parser() -> argparse.ArgumentParser:
         help="which feed to open (default: top)",
     )
     parser.add_argument("-s", "--search", metavar="QUERY", help="open on search results")
+    parser.add_argument(
+        "--by-date",
+        action="store_true",
+        help="sort search results newest first instead of by relevance",
+    )
     parser.add_argument("-v", "--view", type=int, metavar="ID", help="open one story's comments")
     parser.add_argument(
         "-p",
@@ -112,11 +117,13 @@ def print_keys(keymap: KeyMap, console: Console) -> None:
         console.print(f"[red]  {problem}[/]")
 
 
-async def print_feed(feed: str, limit: int, search: str | None, console: Console) -> int:
+async def print_feed(
+    feed: str, limit: int, search: str | None, console: Console, by_date: bool = False
+) -> int:
     async with HNClient() as client:
         try:
             if search:
-                items = await client.search(search, limit=limit)
+                items = await client.search(search, limit=limit, by_date=by_date)
             else:
                 ids = await client.feed_ids(feed)
                 items = await client.items(ids[:limit])
@@ -143,11 +150,19 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     if args.print_only:
-        return asyncio.run(print_feed(args.feed, args.limit, args.search, console))
+        return asyncio.run(
+            print_feed(args.feed, args.limit, args.search, console, by_date=args.by_date)
+        )
 
     from .app import HNApp  # imported late so --print and --keys stay fast
 
-    app = HNApp(keymap=keymap, feed=args.feed, search=args.search, story_id=args.view)
+    app = HNApp(
+        keymap=keymap,
+        feed=args.feed,
+        search=args.search,
+        search_by_date=args.by_date,
+        story_id=args.view,
+    )
     app.run()
     return 0
 

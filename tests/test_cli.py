@@ -57,6 +57,8 @@ def test_write_config_refuses_to_clobber(tmp_path, capsys):
         (["ask"], {"feed": "ask"}),
         (["-p", "best", "-n", "20"], {"feed": "best", "print_only": True, "limit": 20}),
         (["-s", "zig"], {"search": "zig"}),
+        (["-s", "zig"], {"by_date": False}),
+        (["-s", "zig", "--by-date"], {"search": "zig", "by_date": True}),
         (["-v", "42371401"], {"view": 42371401}),
         (["--keys"], {"keys": True}),
     ],

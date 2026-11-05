@@ -34,6 +34,7 @@ class HNApp(App):
         visited: VisitedStore | None = None,
         feed: str | None = None,
         search: str | None = None,
+        search_by_date: bool = False,
         story_id: int | None = None,
         url_opener: Callable[[str], None] | None = None,
     ) -> None:
@@ -47,13 +48,14 @@ class HNApp(App):
         if self.start_feed not in FEEDS:
             self.start_feed = "top"
         self.search = search
+        self.search_by_date = search_by_date
         self.story_id = story_id
         self.page_size = int(settings.get("page_size") or DEFAULT_PAGE_SIZE)
         self.max_comments = int(settings.get("max_comments") or DEFAULT_MAX_COMMENTS)
         self.url_opener = url_opener or webbrowser.open
 
     def on_mount(self) -> None:
-        self.push_screen(StoriesScreen(self.start_feed, search=self.search))
+        self.push_screen(StoriesScreen(self.start_feed, search=self.search, by_date=self.search_by_date))
         if self.story_id:
             self.open_story(self.story_id)
         for problem in self.keymap.problems:

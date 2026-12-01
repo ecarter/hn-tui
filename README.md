@@ -16,7 +16,8 @@ Titles are bright and bold; everything about a title sits in one quiet tone bene
 Needs Python 3.11 or newer.
 
 ```sh
-uv tool install hn-tui      # or: pipx install hn-tui
+uv tool install git+https://github.com/ecarter/hn-tui
+# or: pipx install git+https://github.com/ecarter/hn-tui
 hn
 ```
 

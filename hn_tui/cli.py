@@ -23,6 +23,9 @@ from .keymap import (
 )
 from .render import story_row
 
+# Shells report a program stopped by Ctrl+C as 128 + SIGINT.
+INTERRUPTED = 130
+
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
@@ -149,21 +152,27 @@ def main(argv: list[str] | None = None) -> int:
         print_keys(keymap, console)
         return 0
 
-    if args.print_only:
-        return asyncio.run(
-            print_feed(args.feed, args.limit, args.search, console, by_date=args.by_date)
+    try:
+        if args.print_only:
+            return asyncio.run(
+                print_feed(args.feed, args.limit, args.search, console, by_date=args.by_date)
+            )
+
+        from .app import HNApp  # imported late so --print and --keys stay fast
+
+        app = HNApp(
+            keymap=keymap,
+            feed=args.feed,
+            search=args.search,
+            search_by_date=args.by_date,
+            story_id=args.view,
         )
-
-    from .app import HNApp  # imported late so --print and --keys stay fast
-
-    app = HNApp(
-        keymap=keymap,
-        feed=args.feed,
-        search=args.search,
-        search_by_date=args.by_date,
-        story_id=args.view,
-    )
-    app.run()
+        app.run()
+    except KeyboardInterrupt:
+        # Inside the reader, Ctrl+C is an ordinary key the keymap handles. It only
+        # arrives as a signal outside that window, while the app is starting up or
+        # handing the terminal back, and a stack trace is no way to answer it.
+        return INTERRUPTED
     return 0
 
 

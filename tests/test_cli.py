@@ -72,3 +72,27 @@ def test_the_documented_invocations_parse(argv, expected):
 def test_an_unknown_feed_is_rejected():
     with pytest.raises(SystemExit):
         build_parser().parse_args(["nonsense"])
+
+
+def test_ctrl_c_exits_quietly_instead_of_raising(monkeypatch, capsys):
+    """A signal during startup or teardown must not print a traceback at the user."""
+    import hn_tui.app as app_module
+    from hn_tui import cli
+
+    def interrupt(self):
+        raise KeyboardInterrupt
+
+    monkeypatch.setattr(app_module.HNApp, "run", interrupt)
+    assert cli.main([]) == 130  # the conventional exit code for interrupted by Ctrl+C
+    assert "Traceback" not in capsys.readouterr().err
+
+
+def test_ctrl_c_during_print_mode_exits_quietly(monkeypatch):
+    from hn_tui import cli
+
+    def interrupt(coro, *args, **kwargs):
+        coro.close()  # the real asyncio.run would have consumed it
+        raise KeyboardInterrupt
+
+    monkeypatch.setattr(cli.asyncio, "run", interrupt)
+    assert cli.main(["-p"]) == 130

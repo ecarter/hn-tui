@@ -2,7 +2,7 @@
 
     .venv/bin/python scripts/screenshot.py docs/screenshot.svg
 
-Writes an SVG of the story list. The PNG in docs/ is that SVG rendered in a
+Writes an SVG of the story list. The JPEG in docs/ is that SVG rendered in a
 browser (librsvg ignores textLength and closes up the spacing).
 """
 

@@ -7,7 +7,7 @@ fold a thread with `Space`, and switch feeds with `Tab` or `1`-`6`. **Every shor
 be remapped** from a config file, and the on-screen hint bar and help screen are generated
 from your bindings, so they can never disagree with what the keys actually do.
 
-![hn-tui showing the Top feed, with the cursor on the third story](docs/screenshot.png)
+![hn-tui showing the Top feed, with the cursor on the third story](docs/screenshot.jpg)
 
 Titles are bright and bold; everything about a title sits in one quiet tone beneath it.
 

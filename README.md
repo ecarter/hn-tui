@@ -120,7 +120,7 @@ are remembered in `~/.local/state/hn-tui/visited.json` so read stories show dimm
 
 ```sh
 uv pip install -e ".[dev]"
-.venv/bin/python -m pytest      # 84 tests, offline against a fake HN
+.venv/bin/python -m pytest      # 96 tests, offline against a fake HN
 .venv/bin/ruff check .
 ```
 
